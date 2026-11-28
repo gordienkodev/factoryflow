@@ -12,15 +12,6 @@ export type Order = {
   status: 'pending' | 'completed';
 };
 
-export type Operation = {
-  id: number;
-  orderId: number;
-  machineId: number;
-  startTime: string;
-  endTime: string;
-  order: Order;
-};
-
 export type Downtime = {
   id: number;
   machineId: number;
@@ -28,4 +19,29 @@ export type Downtime = {
   type: 'MAINTENANCE' | 'BREAKDOWN' | 'OTHER';
   startTime: string;
   endTime: string;
+  createdAt: string;
 };
+
+export type Operation = {
+  id: number;
+  orderId: number;
+  machineId: number;
+  startTime: string;
+  endTime: string;
+  createdAt: string;
+  updatedAt: string;
+  order?: Order;
+};
+
+export type ScheduleMachine = {
+  id: number;
+  name: string;
+};
+
+export type ScheduleResponse = {
+  date: string;
+  machines: ScheduleMachine[];
+  operations: Operation[];
+  downtimes: Downtime[];
+};
+

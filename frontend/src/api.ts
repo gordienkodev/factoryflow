@@ -44,7 +44,7 @@ export function createOperation(
   });
 }
 
-export function createDowntime(data: Omit<Downtime, 'id'>): Promise<Downtime> {
+export function createDowntime(data: Omit<Downtime, 'id' | 'createdAt' | 'updatedAt'>): Promise<Downtime> {
   return fetchJson<Downtime>('/api/downtimes', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

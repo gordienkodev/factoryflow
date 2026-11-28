@@ -64,10 +64,15 @@ export function renderSchedulePage(container: HTMLElement): void {
   }
 
   async function loadSchedule(): Promise<void> {
+    const requested = currentDate; 
     try {
       const data = await getSchedule(currentDate);
+      if (requested !== currentDate) {
+      return;   
+      }
       renderTimeline(timeline, data);
     } catch (error) {
+      timeline.replaceChildren(); 
       status.textContent =
         error instanceof Error
           ? error.message

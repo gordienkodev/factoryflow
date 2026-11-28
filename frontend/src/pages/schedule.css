@@ -214,6 +214,7 @@
 
 .timeline-track {
   position: relative;
+  flex: 0 0 1440px;
   width: 1440px;
   height: 44px;
   border-bottom: 1px solid #e5e7eb;
@@ -223,6 +224,17 @@
     transparent 1px 120px
   );
 }
+
+
+.timeline-hour--end {
+  flex: 0 0 0;
+  width: 0;
+  padding-left: 4px;
+  border-left: none;
+  overflow: visible;
+  white-space: nowrap;
+}
+
 
 .timeline-block {
   position: absolute;

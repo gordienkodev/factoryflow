@@ -1,7 +1,8 @@
 import type { Operation, Downtime, ScheduleResponse } from '../types';
-import { moscowTimeOf } from '../utils/production-time';
+import { moscowTimeOf, moscowDateOf } from '../utils/production-time';
 import { timeToMinutes } from '../utils/time';
 import { calculatePosition, calculateWidth } from './geometry';
+
 
 const DAY_START_MINUTES = 8 * 60;
 const DAY_END_MINUTES = 20 * 60;
@@ -35,7 +36,7 @@ export function renderTimeline(
   corner.className = 'timeline-corner';
   header.append(corner);
 
-  for (let hour = 8; hour <= 20; hour++) {
+  for (let hour = 8; hour <= 19; hour++) {
     const cell = document.createElement('div');
     cell.className = 'timeline-hour';
     cell.textContent = `${String(hour).padStart(2, '0')}:00`;
@@ -76,11 +77,25 @@ export function renderTimeline(
 
     const downtimes = downtimesByMachine.get(machine.id) ?? [];
     for (const downtime of downtimes) {
+      const startDay = moscowDateOf(downtime.startTime);
+      const endDay = moscowDateOf(downtime.endTime);
+
+      if (startDay > data.date || endDay < data.date) continue;
+
+      let start = timeToMinutes(moscowTimeOf(downtime.startTime));
+      let end = timeToMinutes(moscowTimeOf(downtime.endTime));
+
+      if (startDay < data.date) start = DAY_START_MINUTES;
+      if (endDay > data.date) end = DAY_END_MINUTES;
+
+      start = Math.max(start, DAY_START_MINUTES);
+      end = Math.min(end, DAY_END_MINUTES);
+
+      if (end <= start) continue;
+
       const block = document.createElement('div');
       block.className = 'timeline-block timeline-block--downtime';
 
-      const start = timeToMinutes(moscowTimeOf(downtime.startTime));
-      const end = timeToMinutes(moscowTimeOf(downtime.endTime));
       if (start < DAY_START_MINUTES || end > DAY_END_MINUTES) continue;
 
       block.style.left = `${calculatePosition(start, DAY_START_MINUTES, PIXELS_PER_MINUTE)}px`;
