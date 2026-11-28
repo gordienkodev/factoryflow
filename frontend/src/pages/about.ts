@@ -36,7 +36,6 @@ export function renderAboutPage(container: HTMLElement): void {
     'Заказы',
     'Операции',
     'Расписание',
-    'Простои',
   ];
   for (const item of featureItemList) {
     const featureItem = document.createElement('li');
