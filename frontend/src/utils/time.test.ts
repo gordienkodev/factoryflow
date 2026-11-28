@@ -14,7 +14,7 @@ describe('time.ts', () => {
     it('переводит 08:00 в 480', () => {
       expect(timeToMinutes('08:00')).toBe(480);
     });
-  })
+  });
   describe('durationMinutes', () => {
     it('return 150 when start is 10:00 and end is 12:30', () => {
       expect(durationMinutes('10:00', '12:30')).toBe(150);
@@ -23,4 +23,4 @@ describe('time.ts', () => {
       expect(durationMinutes('10:00', '10:00')).toBe(0);
     });
   });
-})
+});
