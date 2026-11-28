@@ -4,5 +4,5 @@ export function timeToMinutes(time: string): number {
 }
 
 export function durationMinutes(start: string, end: string): number {
-  return timeToMinutes(end) - timeToMinutes(start)
+  return timeToMinutes(end) - timeToMinutes(start);
 }
