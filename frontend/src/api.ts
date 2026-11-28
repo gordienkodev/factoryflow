@@ -1,4 +1,10 @@
-import type { Downtime, Machine, Operation, Order } from './types';
+import type {
+  Downtime,
+  Machine,
+  Operation,
+  Order,
+  ScheduleResponse,
+} from './types';
 
 async function fetchJson<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, options);
@@ -101,4 +107,8 @@ export async function updateOrder(
     body: JSON.stringify(data),
   };
   return fetchJson<Order>(path, options);
+}
+
+export async function getSchedule(date: string): Promise<ScheduleResponse> {
+  return fetchJson<ScheduleResponse>(`/api/schedule?date=${date}`);
 }

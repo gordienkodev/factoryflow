@@ -58,3 +58,7 @@ export function moscowInterval(
     endTime: new Date(end).toISOString(),
   };
 }
+
+export function moscowTimeOf(instantIso: string): string {
+  return productionDateTime(new Date(instantIso)).slice(11, 16);
+}
