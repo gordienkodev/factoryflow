@@ -1,8 +1,12 @@
 import { renderAboutPage } from './pages/about';
+import { renderOrdersPage } from './pages/orders';
+import { renderMachinesPage } from './pages/machines';
 import { renderSchedulePage } from './pages/schedule';
 
 const pageRenderers: Record<string, (container: HTMLElement) => void> = {
   '/about': renderAboutPage,
+  '/orders': renderOrdersPage,
+  '/machines': renderMachinesPage,
   '/schedule': renderSchedulePage,
 };
 
@@ -11,7 +15,6 @@ const routes = [
   { path: '/orders', title: 'Заказы' },
   { path: '/machines', title: 'Станки' },
   { path: '/schedule', title: 'Расписание' },
-  { path: '/downtimes', title: 'Простои' },
 ] as const;
 
 const homePath = '/about';
