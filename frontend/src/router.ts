@@ -1,11 +1,13 @@
 import { renderAboutPage } from './pages/about';
 import { renderOrdersPage } from './pages/orders';
 import { renderMachinesPage } from './pages/machines';
+import { renderSchedulePage } from './pages/schedule';
 
 const pageRenderers: Record<string, (container: HTMLElement) => void> = {
   '/about': renderAboutPage,
   '/orders': renderOrdersPage,
   '/machines': renderMachinesPage,
+  '/schedule': renderSchedulePage,
 };
 
 const routes = [
