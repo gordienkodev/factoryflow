@@ -89,3 +89,5 @@ app.get('/api/openapi.json', (_req, res) => {
 
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApi));
 app.use(handleHttpError);
+
+export default app;
