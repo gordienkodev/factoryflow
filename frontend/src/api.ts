@@ -44,7 +44,20 @@ export function createOperation(
   });
 }
 
-export function createDowntime(data: Omit<Downtime, 'id' | 'createdAt' | 'updatedAt'>): Promise<Downtime> {
+export function updateOperation(
+  id: number,
+  data: Partial<Pick<Operation, 'machineId' | 'startTime' | 'endTime'>>,
+): Promise<Operation> {
+  return fetchJson<Operation>(`/api/operations/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+}
+
+export function createDowntime(
+  data: Omit<Downtime, 'id' | 'createdAt' | 'updatedAt'>,
+): Promise<Downtime> {
   return fetchJson<Downtime>('/api/downtimes', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

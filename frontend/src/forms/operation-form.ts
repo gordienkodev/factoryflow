@@ -1,5 +1,15 @@
-import { createOperation, getMachines, getOrders } from '../api';
-import { moscowInterval } from '../utils/production-time';
+import {
+  createOperation,
+  getMachines,
+  getOrders,
+  updateOperation,
+} from '../api';
+import type { Operation } from '../types';
+import {
+  moscowDateOf,
+  moscowInterval,
+  moscowTimeOf,
+} from '../utils/production-time';
 import {
   fieldRow,
   openScheduleDialog,
@@ -11,13 +21,24 @@ import {
 
 export function openOperationForm(
   container: HTMLElement,
-  options: ScheduleFormOptions,
+  {
+    date: scheduleDate,
+    onSaved,
+    operation,
+  }: ScheduleFormOptions & {
+    operation?: Operation;
+  },
 ): void {
+  const initialDate = operation
+    ? moscowDateOf(operation.startTime)
+    : scheduleDate;
+  const initialStart = operation ? moscowTimeOf(operation.startTime) : '';
+  const initialEnd = operation ? moscowTimeOf(operation.endTime) : '';
   const order = requiredSelect('Выберите заказ');
   const machine = requiredSelect('Выберите станок');
-  const date = requiredInput('date', options.date);
-  const startTime = requiredInput('time');
-  const endTime = requiredInput('time');
+  const date = requiredInput('date', initialDate);
+  const startTime = requiredInput('time', initialStart);
+  const endTime = requiredInput('time', initialEnd);
   for (const input of [startTime, endTime]) {
     input.min = '08:00';
     input.max = '20:00';
@@ -27,8 +48,16 @@ export function openOperationForm(
   workingHours.className = 'schedule-dialog__hint';
   workingHours.textContent = 'Рабочее время 08:00–20:00 МСК';
 
+  if (operation) {
+    const label = operation.order
+      ? `${operation.order.number} · ${operation.order.name}`
+      : `Заказ №${operation.orderId}`;
+    order.add(new Option(label, String(operation.orderId), true, true));
+    order.disabled = true;
+  }
+
   openScheduleDialog(container, {
-    title: 'Новая операция',
+    title: operation ? 'Редактирование операции' : 'Новая операция',
     fields: [
       withLabel('Заказ', order),
       withLabel('Станок', machine),
@@ -38,27 +67,61 @@ export function openOperationForm(
     ],
     async load() {
       const [orders, machines] = await Promise.all([
-        getOrders(),
+        operation ? [] : getOrders(),
         getMachines(),
       ]);
-      const activeMachines = machines.filter(({ isActive }) => isActive);
-      if (orders.length === 0) {
+      const availableMachines = machines.filter(
+        ({ id, isActive }) => isActive || id === operation?.machineId,
+      );
+      if (!operation && orders.length === 0) {
         throw new Error('Нет заказов для планирования.');
       }
-      if (activeMachines.length === 0) {
+      if (availableMachines.length === 0) {
         throw new Error('Для операции нужен активный станок.');
       }
       for (const { id, number, name } of orders) {
         order.add(new Option(`${number} · ${name}`, String(id)));
       }
-      for (const { id, name } of activeMachines) {
-        machine.add(new Option(name, String(id)));
+      for (const { id, name, isActive } of availableMachines) {
+        machine.add(
+          new Option(isActive ? name : `${name} (неактивен)`, String(id)),
+        );
+      }
+      if (operation) {
+        machine.value = String(operation.machineId);
       }
     },
     async save() {
+      const machineId = Number(machine.value);
+      if (operation) {
+        const dateChanged = date.value !== initialDate;
+        const startChanged = dateChanged || startTime.value !== initialStart;
+        const endChanged = dateChanged || endTime.value !== initialEnd;
+        const machineChanged = machineId !== operation.machineId;
+        if (!startChanged && !endChanged && !machineChanged) {
+          return;
+        }
+
+        const interval =
+          startChanged || endChanged
+            ? moscowInterval(
+                date.value,
+                startTime.value,
+                date.value,
+                endTime.value,
+              )
+            : undefined;
+        await updateOperation(operation.id, {
+          machineId: machineChanged ? machineId : undefined,
+          startTime: startChanged ? interval?.startTime : undefined,
+          endTime: endChanged ? interval?.endTime : undefined,
+        });
+        return;
+      }
+
       await createOperation({
         orderId: Number(order.value),
-        machineId: Number(machine.value),
+        machineId,
         ...moscowInterval(
           date.value,
           startTime.value,
@@ -67,6 +130,6 @@ export function openOperationForm(
         ),
       });
     },
-    onSaved: options.onSaved,
+    onSaved,
   });
 }

@@ -3,7 +3,6 @@ import { moscowTimeOf, moscowDateOf } from '../utils/production-time';
 import { timeToMinutes } from '../utils/time';
 import { calculatePosition, calculateWidth } from './geometry';
 
-
 const DAY_START_MINUTES = 8 * 60;
 const DAY_END_MINUTES = 20 * 60;
 const PIXELS_PER_MINUTE = 2;
@@ -11,6 +10,7 @@ const PIXELS_PER_MINUTE = 2;
 export function renderTimeline(
   container: HTMLElement,
   data: ScheduleResponse,
+  onEditOperation: (operation: Operation) => void,
 ): void {
   container.replaceChildren();
 
@@ -59,8 +59,9 @@ export function renderTimeline(
 
     const operations = operationsByMachine.get(machine.id) ?? [];
     for (const operation of operations) {
-      const block = document.createElement('div');
-      block.className = 'timeline-block';
+      const block = document.createElement('button');
+      block.type = 'button';
+      block.className = 'timeline-block timeline-block--operation';
 
       const start = timeToMinutes(moscowTimeOf(operation.startTime));
       const end = timeToMinutes(moscowTimeOf(operation.endTime));
@@ -71,6 +72,11 @@ export function renderTimeline(
 
       block.textContent = operation.order?.number ?? '';
       block.title = `${moscowTimeOf(operation.startTime)}–${moscowTimeOf(operation.endTime)}`;
+      block.setAttribute(
+        'aria-label',
+        `Редактировать операцию ${operation.order?.number ?? operation.id}, ${machine.name}, ${block.title}`,
+      );
+      block.addEventListener('click', () => onEditOperation(operation));
 
       track.append(block);
     }

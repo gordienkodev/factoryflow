@@ -64,15 +64,25 @@ export function renderSchedulePage(container: HTMLElement): void {
   }
 
   async function loadSchedule(): Promise<void> {
-    const requested = currentDate; 
+    const requested = currentDate;
     try {
       const data = await getSchedule(currentDate);
       if (requested !== currentDate) {
-      return;   
+        return;
       }
-      renderTimeline(timeline, data);
+      renderTimeline(timeline, data, (operation) => {
+        status.textContent = '';
+        openOperationForm(container, {
+          date: requested,
+          operation,
+          onSaved: () => {
+            status.textContent = 'Операция сохранена.';
+            void loadSchedule();
+          },
+        });
+      });
     } catch (error) {
-      timeline.replaceChildren(); 
+      timeline.replaceChildren();
       status.textContent =
         error instanceof Error
           ? error.message

@@ -225,7 +225,6 @@
   );
 }
 
-
 .timeline-hour--end {
   flex: 0 0 0;
   width: 0;
@@ -234,7 +233,6 @@
   overflow: visible;
   white-space: nowrap;
 }
-
 
 .timeline-block {
   position: absolute;
@@ -249,6 +247,22 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.timeline-block--operation {
+  border: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.timeline-block--operation:hover {
+  background: #2149ad;
+}
+
+.timeline-block--operation:focus-visible {
+  outline: 2px solid #172033;
+  outline-offset: 1px;
 }
 
 .timeline-block--downtime {
