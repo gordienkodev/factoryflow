@@ -24,6 +24,10 @@ export function todayInMoscow(): string {
   return productionDateTime(new Date()).slice(0, 10);
 }
 
+export function moscowDateOf(iso: string): string {
+  return productionDateTime(new Date(iso)).slice(0, 10);
+}
+
 function moscowTimeToUtc(date: string, time: string): number {
   const localTime = `${date}T${time}:00`;
   const target = Date.parse(`${localTime}Z`);
@@ -57,4 +61,8 @@ export function moscowInterval(
     startTime: new Date(start).toISOString(),
     endTime: new Date(end).toISOString(),
   };
+}
+
+export function moscowTimeOf(instantIso: string): string {
+  return productionDateTime(new Date(instantIso)).slice(11, 16);
 }

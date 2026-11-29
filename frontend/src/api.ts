@@ -1,4 +1,10 @@
-import type { Downtime, Machine, Operation, Order } from './types';
+import type {
+  Downtime,
+  Machine,
+  Operation,
+  Order,
+  ScheduleResponse,
+} from './types';
 
 async function fetchJson<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, options);
@@ -38,7 +44,20 @@ export function createOperation(
   });
 }
 
-export function createDowntime(data: Omit<Downtime, 'id'>): Promise<Downtime> {
+export function updateOperation(
+  id: number,
+  data: Partial<Pick<Operation, 'machineId' | 'startTime' | 'endTime'>>,
+): Promise<Operation> {
+  return fetchJson<Operation>(`/api/operations/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+}
+
+export function createDowntime(
+  data: Omit<Downtime, 'id' | 'createdAt' | 'updatedAt'>,
+): Promise<Downtime> {
   return fetchJson<Downtime>('/api/downtimes', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -101,4 +120,8 @@ export async function updateOrder(
     body: JSON.stringify(data),
   };
   return fetchJson<Order>(path, options);
+}
+
+export async function getSchedule(date: string): Promise<ScheduleResponse> {
+  return fetchJson<ScheduleResponse>(`/api/schedule?date=${date}`);
 }
