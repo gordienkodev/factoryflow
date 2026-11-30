@@ -21,6 +21,21 @@ body {
   min-height: 100vh;
 }
 
+.about__footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 14px;
+}
+
+.about__footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+
 .sidebar {
   display: flex;
   flex-direction: column;

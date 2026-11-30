@@ -10,8 +10,7 @@ export function renderAboutPage(container: HTMLElement): void {
 
   const tagline = document.createElement('p');
   tagline.classList.add('about__tagline');
-  tagline.textContent =
-    'Production equipment capacity planning for small workshops';
+  tagline.textContent = 'Планирование загрузки производственного оборудования для небольших мастерских';
   header.append(tagline);
 
   const mainElement = document.createElement('main');
@@ -36,7 +35,9 @@ export function renderAboutPage(container: HTMLElement): void {
     'Заказы',
     'Операции',
     'Расписание',
+    'Простои оборудования',
   ];
+
   for (const item of featureItemList) {
     const featureItem = document.createElement('li');
     featureItem.classList.add('about__item');
@@ -68,6 +69,34 @@ export function renderAboutPage(container: HTMLElement): void {
     teamList.append(teamItem);
   }
 
+  const techSection = document.createElement('section');
+  techSection.classList.add('about__section');
+  mainElement.append(techSection);
+
+  const techTitle = document.createElement('h2');
+  techTitle.classList.add('about__section-title');
+  techTitle.textContent = 'Технологии';
+  techSection.append(techTitle);
+
+  const techList = document.createElement('ul');
+  techList.classList.add('about__list');
+  techSection.append(techList);
+
+  const techItems = [
+    'Frontend: HTML, CSS, TypeScript, Vite',
+    'Backend: Node.js, Express, Prisma, PostgreSQL',
+    'Tests: Vitest',
+    'Infra: GitHub Actions, Prettier, ESLint',
+  ];
+
+  for (const item of techItems) {
+    const li = document.createElement('li');
+    li.classList.add('about__item');
+    li.textContent = item;
+    techList.append(li);
+  }
+
+
   const footerElement = document.createElement('footer');
   footerElement.classList.add('about__footer');
   container.append(footerElement);
@@ -77,6 +106,18 @@ export function renderAboutPage(container: HTMLElement): void {
   repoLink.target = '_blank';
   repoLink.rel = 'noopener';
   repoLink.classList.add('about__link');
-  repoLink.textContent = 'https://github.com/gordienkodev/factoryflow';
-  footerElement.append(repoLink);
+  repoLink.textContent = 'Репозиторий';
+  
+  const boardLink = document.createElement('a');
+  boardLink.href = 'https://github.com/users/gordienkodev/projects/5';
+  boardLink.target = '_blank';
+  boardLink.rel = 'noopener';
+  boardLink.classList.add('about__link');
+  boardLink.textContent = 'Доска задач';
+
+  const footerLinks = document.createElement('p');
+  footerLinks.classList.add('about__footer-links');
+  footerLinks.append(repoLink, ' · ', boardLink);
+
+  footerElement.append(footerLinks);
 }

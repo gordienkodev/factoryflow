@@ -1,127 +1,81 @@
-# factoryflow
+# FactoryFlow
 
-## Run the frontend
+FactoryFlow is a production scheduling app for small workshops. It helps teams manage machines and orders, schedule operations and downtime, and see when each machine is in use.
 
-From the `frontend` directory, run `npm ci` and `npm run dev`, then open
-<http://localhost:5173>. Vite serves the frontend routes directly, including
-`/schedule`, `/orders`, and `/machines`.
+[Live demo](https://factoryflow-sable.vercel.app/)
+[Task board](https://github.com/users/gordienkodev/projects/5)
+[GitHub repository](https://github.com/gordienkodev/factoryflow)
 
-When deploying the frontend build, configure the host to serve `index.html`
-for frontend page requests so direct links and refreshes work. Route `/api`
-requests to the backend if it shares the same origin.
+## Features
 
-## Run the backend
+- Manage machines and mark them as active or inactive.
+- Create and manage production orders.
+- Schedule operations and machine downtime on a timeline.
+- Check for scheduling conflicts when saving operations and downtime.
 
-Run these commands from the repository root.
+The app opens on the **About** page, which introduces the project and the team.
+
+## Team
+
+| Team member | Contribution |
+| --- | --- |
+| Pavel | REST API, Prisma integration, and scheduling conflict checks |
+| Mansur | Frontend pages, schedule timeline, and API client |
+
+## Tech Stack
+
+- **Frontend** — TypeScript and Vite
+- **Backend** — Node.js, Express, and TypeScript
+- **Database** — PostgreSQL and Prisma
+- **Testing** — Vitest
+- **API documentation** — OpenAPI and Swagger UI
+
+## Running Locally
+
+You need Node.js, npm, and a PostgreSQL connection string to use the database-backed features.
+
+### Backend
+
+Create `backend/.env` from [`backend/.env.example`](backend/.env.example) and set `DATABASE_URL` to your PostgreSQL connection string.
+
+Run these commands from the repository root:
 
 ```bash
 cd backend
 npm ci
+npx prisma generate --config prisma7.config.ts
+npx prisma migrate deploy --config prisma7.config.ts
 npm run dev
 ```
 
-The API base URL is `http://localhost:3000/api`. Open
-<http://localhost:3000/api/health> and verify that it returns `{"status":"ok"}`.
-The health endpoint works without a database connection or a generated Prisma Client.
+The API runs at `http://localhost:3000/api`. Check [the health endpoint](http://localhost:3000/api/health) to verify that the server is running.
 
-The backend allows requests from `http://localhost:5173` by default. If the
-frontend uses a different origin, set `FRONTEND_URL` in `backend/.env`.
+### Frontend
 
-### Connect to Neon
-
-Create a local `backend/.env` from
-[`backend/.env.example`](backend/.env.example). Ask the database owner for the
-project's Neon PostgreSQL connection string and set it as `DATABASE_URL`.
-Keep the connection string in your local `backend/.env` and never commit that file.
-
-Once `DATABASE_URL` points to the database you want to use, run these commands
-from the `backend` directory to generate Prisma Client and apply pending migrations.
+In a second terminal, run these commands from the repository root:
 
 ```bash
-npx prisma generate --config prisma7.config.ts
-npm run db:deploy
+cd frontend
+npm ci
+npm run dev
 ```
 
-### Check the machines API in Swagger
+Open [FactoryFlow](http://localhost:5173). The Vite dev server forwards `/api` requests to the local backend.
 
-Start the backend with `npm run dev` and open [Swagger UI](http://localhost:3000/api/docs/).
+## Running Tests
 
-1. Call `GET /api/machines`. Expect `200` and an array. An empty database returns `[]`.
-2. Send `{"name":"CNC Lathe 1"}` to `POST /api/machines`. Expect `201` and copy the returned `id`.
-3. Call `GET /api/machines` again and verify that the new machine has the same `id`.
-4. Call `PATCH /api/machines/{id}` with that `id` and `{"isActive":false}`. Expect `200` and `isActive: false`.
-
-## Format code with Prettier
-
-Run these commands from the repository root after installing the frontend and
-backend dependencies with `npm ci` in each directory.
-
-Check formatting without changing files.
+Run the frontend unit tests from the repository root after installing the frontend dependencies:
 
 ```bash
-npm --prefix frontend run format:check
-npm --prefix backend run format:check
+npm --prefix frontend test -- --run
 ```
 
-Apply formatting to the source files in each package's `src` directory.
+The tests cover time conversion, duration calculations, and the position and width of items on the schedule timeline.
 
-```bash
-npm --prefix frontend run format
-npm --prefix backend run format
-```
+## API Documentation
 
-Both packages use the root `.prettierrc.json` and their own `.prettierignore`.
+With the backend running, open [Swagger UI](http://localhost:3000/api/docs/) to explore the API and try requests.
 
-## Example project structure
+## Contributing
 
-This tree shows the intended layout, including the planned frontend, API routes,
-and CI workflow.
-
-```text
-factoryflow/
-├── frontend/
-│   ├── index.html
-│   ├── package.json
-│   ├── vite.config.ts
-│   └── src/
-│       ├── main.ts
-│       ├── api.ts
-│       ├── pages/
-│       │   ├── about.ts
-│       │   ├── orders.ts
-│       │   ├── machines.ts
-│       │   ├── schedule.ts
-│       ├── timeline/
-│       │   ├── render.ts
-│       │   └── geometry.ts
-│       ├── utils/
-│       │   └── time.ts
-│       └── style.css
-├── backend/
-│   ├── .env.example
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── prisma7.config.ts
-│   ├── prisma/
-│   │   ├── migrations/
-│   │   └── schema.prisma
-│   └── src/
-│       ├── app.ts
-│       ├── server.ts
-│       ├── lib/
-│       │   └── prisma.ts
-│       ├── routes/
-│       │   ├── orders.ts
-│       │   ├── machines.ts
-│       │   ├── operations.ts
-│       │   └── schedule.ts
-│       ├── services/
-│       │   └── scheduling.ts
-│       └── utils/
-│           └── hasOverlap.ts
-├── docker-compose.yml
-├── README.md
-└── .github/
-    └── workflows/
-        └── ci.yml
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, commit conventions, and the pull request workflow.
