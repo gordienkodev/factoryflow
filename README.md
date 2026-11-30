@@ -76,6 +76,14 @@ The tests cover time conversion, duration calculations, and the position and wid
 
 With the backend running, open [Swagger UI](http://localhost:3000/api/docs/) to explore the API and try requests.
 
+## Deployment
+
+The frontend is a single-page application. The hosting must serve `index.html` for any unknown path, otherwise a direct visit or a page refresh at a route like `/schedule` returns a host-level 404.
+
+On Vercel this is configured with a rewrite:
+
+    { "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, commit conventions, and the pull request workflow.
