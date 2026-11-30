@@ -15,6 +15,9 @@ describe('geometry.ts', () => {
       const result = calculatePosition(600, 480, 1);
       expect(result).toBe(120);
     });
+    it('returns 1440 for the end of the working day', () => {
+      expect(calculatePosition(1200, 480, 2)).toBe(1440);
+    });
   });
   describe('calculateWidth', () => {
     it('returns 120 when durationMinutes is 60', () => {
@@ -28,6 +31,9 @@ describe('geometry.ts', () => {
     it('returns 180 when durationMinutes is 45', () => {
       const result = calculateWidth(45, 4);
       expect(result).toBe(180);
+    });
+    it('supports fractional scale', () => {
+      expect(calculateWidth(90, 1.5)).toBe(135);
     });
   });
 });
